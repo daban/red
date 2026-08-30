@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An evening, if you'll have it</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+
+<style>
+  :root{
+    --night:       #170f1c;
+    --night-deep:  #0d080f;
+    --wine:        #4a1730;
+    --copper:      #c9612b;
+    --flame:       #f2884b;
+    --gold:        #f0c674;
+    --blush:       #f7e6dc;
+    --muted:       #b39a99;
+    --line:        rgba(240,198,116,.22);
+
+    --display: "Yeseva One", Georgia, serif;
+    --body: "Jost", system-ui, sans-serif;
+  }
+
+  *{ box-sizing:border-box; }
+
+  html,body{ margin:0; padding:0; }
+
+  body{
+    background: radial-gradient(120% 80% at 50% -10%, #3a1526 0%, var(--night) 45%, var(--night-deep) 100%);
+    color: var(--blush);
+    font-family: var(--body);
+    font-weight: 300;
+    line-height: 1.65;
+    overflow-x: hidden;
+    color-scheme: dark;
+  }
+
+  #embers{
+    position: fixed; inset: 0;
+    width:100%; height:100%;
+    pointer-events:none;
+    z-index: 0;
+  }
+
+  .wrap{
+    position: relative;
+    z-index: 1;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 24px 96px;
+  }
+
+  /* ---------- hero ---------- */
+  .hero{
+    min-height: 92vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    padding: 64px 0 40px;
+  }
+
+  .eyebrow{
+    font-size: .72rem;
+    letter-spacing: .34em;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity:.8;
+    margin: 0 0 22px;
+  }
+
+  h1{
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: clamp(2.6rem, 9vw, 4.6rem);
+    line-height: 1.02;
+    margin: 0 0 28px;
+    letter-spacing: -.01em;
+  }
+
+  h1 .lit{
+    background: linear-gradient(96deg, var(--gold), var(--flame) 45%, var(--copper));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-style: normal;
+  }
+
+  .lede{
+    font-size: 1.08rem;
+    color: var(--muted);
+    max-width: 44ch;
+    margin: 0;
+  }
+
+  /* ---------- poem ---------- */
+  .poem{
+    margin: 8vh 0;
+    padding: 44px 32px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    background: linear-gradient(180deg, rgba(74,23,48,.28), rgba(13,8,15,.15));
+    position: relative;
+  }
+
+  .poem::before,
+  .poem::after{
+    content:"";
+    position:absolute;
+    width: 44px; height: 44px;
+    border: 1px solid var(--copper);
+    opacity:.55;
+  }
+  .poem::before{ top:-1px; left:-1px; border-right:0; border-bottom:0; }
+  .poem::after{ bottom:-1px; right:-1px; border-left:0; border-top:0; }
+
+  .poem h2{
+    font-family: var(--display);
+    font-weight:400;
+    font-size: 1.5rem;
+    margin: 0 0 6px;
+    color: var(--gold);
+  }
+
+  .poem .byline{
+    font-size:.7rem;
+    letter-spacing:.28em;
+    text-transform:uppercase;
+    color: var(--muted);
+    margin: 0 0 30px;
+  }
+
+  .stanza{
+    margin: 0 0 26px;
+    font-size: 1.06rem;
+    line-height: 1.95;
+  }
+  .stanza:last-child{ margin-bottom:0; }
+  .stanza em{ color: var(--flame); font-style: italic; }
+
+  /* ---------- sections ---------- */
+  .step{ margin: 7vh 0; }
+
+  .step-label{
+    display:flex;
+    align-items:baseline;
+    gap:14px;
+    margin-bottom: 6px;
+  }
+  .step-label .mark{
+    font-family: var(--display);
+    color: var(--copper);
+    font-size: .95rem;
+  }
+  .step-label h3{
+    font-family: var(--display);
+    font-weight:400;
+    font-size: clamp(1.4rem, 4.5vw, 1.9rem);
+    margin:0;
+  }
+  .step p.hint{
+    color: var(--muted);
+    font-size: .92rem;
+    margin: 0 0 22px 0;
+  }
+
+  .field-row{
+    display:flex;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+  .field{ flex:1 1 200px; }
+
+  label.cap{
+    display:block;
+    font-size:.68rem;
+    letter-spacing:.24em;
+    text-transform:uppercase;
+    color: var(--gold);
+    opacity:.75;
+    margin-bottom: 8px;
+  }
+
+  input[type="date"],
+  input[type="time"],
+  input[type="text"]{
+    width:100%;
+    padding: 14px 16px;
+    background: rgba(255,255,255,.04);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    color: var(--blush);
+    font-family: var(--body);
+    font-size: 1rem;
+    transition: border-color .2s ease, background .2s ease;
+  }
+  input:hover{ border-color: rgba(242,136,75,.45); }
+  input:focus-visible{
+    outline: none;
+    border-color: var(--flame);
+    background: rgba(242,136,75,.07);
+    box-shadow: 0 0 0 3px rgba(242,136,75,.18);
+  }
+
+  /* ---------- map ---------- */
+  .search-row{ display:flex; gap:10px; margin-bottom:14px; }
+  .search-row input{ flex:1; }
+
+  .btn-ghost{
+    padding: 0 20px;
+    background: transparent;
+    border: 1px solid var(--copper);
+    border-radius: 2px;
+    color: var(--flame);
+    font-family: var(--body);
+    font-size: .82rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease;
+  }
+  .btn-ghost:hover{ background: var(--copper); color: #fff; }
+  .btn-ghost:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+
+  #map{
+    height: 340px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    filter: saturate(.72) contrast(1.04) brightness(.86);
+    z-index: 1;
+  }
+
+  .place-readout{
+    margin-top: 12px;
+    font-size: .9rem;
+    color: var(--muted);
+    min-height: 1.4em;
+  }
+  .place-readout strong{ color: var(--blush); font-weight:400; }
+
+  /* ---------- the ask ---------- */
+  .ask{
+    margin-top: 10vh;
+    text-align:center;
+    position: relative;
+    padding: 52px 24px 60px;
+    border-top: 1px solid var(--line);
+  }
+  .ask h2{
+    font-family: var(--display);
+    font-weight:400;
+    font-size: clamp(1.9rem, 6.5vw, 2.8rem);
+    margin: 0 0 10px;
+  }
+  .ask p{ color: var(--muted); margin: 0 0 34px; }
+
+  .buttons{
+    position: relative;
+    min-height: 130px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+
+  .btn-yes{
+    font-family: var(--display);
+    font-size: 1.15rem;
+    padding: 20px 54px;
+    color: #2a0d16;
+    background: linear-gradient(135deg, var(--gold), var(--flame) 55%, var(--copper));
+    border: 0;
+    border-radius: 2px;
+    cursor: pointer;
+    box-shadow: 0 0 0 rgba(242,136,75,0);
+    transition: transform .18s ease, box-shadow .3s ease;
+  }
+  .btn-yes:hover{ transform: translateY(-2px) scale(1.02); box-shadow: 0 12px 44px rgba(242,136,75,.34); }
+  .btn-yes:focus-visible{ outline:2px solid var(--gold); outline-offset:4px; }
+
+  .btn-no{
+    position: relative;
+    font-family: var(--body);
+    font-size: .9rem;
+    padding: 18px 34px;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid rgba(179,154,153,.3);
+    border-radius: 2px;
+    cursor: pointer;
+    transition: transform .28s cubic-bezier(.2,.9,.3,1.4), opacity .3s ease;
+  }
+
+  /* ---------- the reveal ---------- */
+  .reveal{
+    display:none;
+    margin-top: 34px;
+    padding: 36px 28px;
+    border: 1px solid var(--gold);
+    border-radius: 2px;
+    background: linear-gradient(180deg, rgba(240,198,116,.09), transparent);
+    text-align: left;
+  }
+  .reveal.on{ display:block; animation: rise .7s ease both; }
+  @keyframes rise{ from{ opacity:0; transform: translateY(18px);} to{ opacity:1; transform:none;} }
+
+  .reveal h4{
+    font-family: var(--display);
+    font-weight:400;
+    font-size: 1.5rem;
+    color: var(--gold);
+    margin: 0 0 20px;
+    text-align:center;
+  }
+  .reveal dl{ margin:0; display:grid; grid-template-columns: auto 1fr; gap: 12px 20px; }
+  .reveal dt{
+    font-size:.68rem; letter-spacing:.2em; text-transform:uppercase;
+    color: var(--muted); padding-top:5px;
+  }
+  .reveal dd{ margin:0; font-size:1.02rem; color: var(--blush); }
+  .reveal .closing{
+    margin: 26px 0 0;
+    text-align:center;
+    font-family: var(--display);
+    color: var(--flame);
+    font-size: 1.05rem;
+  }
+  .reveal .copy-row{ text-align:center; margin-top: 24px; }
+
+  footer{
+    text-align:center;
+    color: var(--muted);
+    font-size:.76rem;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    opacity:.5;
+    padding-top: 40px;
+  }
+
+  @media (max-width: 560px){
+    .poem{ padding: 34px 22px; }
+    .btn-yes{ width:100%; }
+    .btn-no{ width:100%; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+
+  /* leaflet dark-ish tuning */
+  .leaflet-container{ background: #14101a; }
+  .leaflet-control-attribution{
+    background: rgba(13,8,15,.8) !important;
+    color: var(--muted) !important;
+    font-family: var(--body);
+  }
+  .leaflet-control-attribution a{ color: var(--flame) !important; }
+</style>
+</head>
+<body>
+
+<canvas id="embers" aria-hidden="true"></canvas>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <header class="hero">
+    <p class="eyebrow">A question, carefully asked</p>
+    <h1>Every autumn tries<br>to copy your hair<br><span class="lit">and gets it wrong.</span></h1>
+    <p class="lede">So I stopped waiting for October. Pick an evening, pick a corner of the map, and let me take you there.</p>
+  </header>
+
+  <!-- POEM -->
+  <section class="poem">
+    <h2>Copper</h2>
+    <p class="byline">For the redhead who ruins sunsets</p>
+
+    <p class="stanza">
+      They say the autumn practised a hundred years<br>
+      to learn the colour you wear without a thought —<br>
+      that every maple in October still falls short,<br>
+      and every sunset ends the day <em>still trying</em>.
+    </p>
+
+    <p class="stanza">
+      Your freckles are a map of somewhere kind,<br>
+      a constellation only found by looking twice,<br>
+      and I have looked, and looked, and looked again,<br>
+      and found the north of me had <em>quietly moved</em>.
+    </p>
+
+    <p class="stanza">
+      So keep the fire. I'll keep the evening free.<br>
+      Name an hour. Name a corner of the city.<br>
+      I'll be standing there like a struck match, waiting<br>
+      for the one soft <em>yes</em> that sets the whole night burning.
+    </p>
+  </section>
+
+  <!-- STEP 1 -->
+  <section class="step">
+    <div class="step-label"><span class="mark">i.</span><h3>Name the hour</h3></div>
+    <p class="hint">Any evening you like. I'll clear the rest of the week around it.</p>
+    <div class="field-row">
+      <div class="field">
+        <label class="cap" for="date">The day</label>
+        <input type="date" id="date">
+      </div>
+      <div class="field">
+        <label class="cap" for="time">The hour</label>
+        <input type="time" id="time" value="19:30">
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="step">
+    <div class="step-label"><span class="mark">ii.</span><h3>Name the place</h3></div>
+    <p class="hint">Search for it, or just tap the map. Anywhere on earth is walking distance if you say yes.</p>
+
+    <div class="search-row">
+      <label class="cap" for="search" style="position:absolute;left:-9999px">Search for a place</label>
+      <input type="text" id="search" placeholder="A café, a park, a street name…" autocomplete="off">
+      <button class="btn-ghost" id="searchBtn" type="button">Find</button>
+    </div>
+
+    <div id="map"></div>
+    <p class="place-readout" id="placeOut">Nothing chosen yet — tap anywhere on the map.</p>
+  </section>
+
+  <!-- THE ASK -->
+  <section class="ask">
+    <h2>So — will you come?</h2>
+    <p>Take your time. There's no rush, and only one right answer.</p>
+
+    <div class="buttons" id="buttons">
+      <button class="btn-yes" id="yes" type="button">Yes, I'll come</button>
+      <button class="btn-no" id="no" type="button">No thanks</button>
+    </div>
+
+    <div class="reveal" id="reveal" role="status">
+      <h4>Then it's settled.</h4>
+      <dl>
+        <dt>When</dt><dd id="outWhen">—</dd>
+        <dt>Where</dt><dd id="outWhere">—</dd>
+        <dt>Dress code</dt><dd>Whatever you were going to wear. It already works.</dd>
+      </dl>
+      <p class="closing">I'll be the one who can't stop smiling.</p>
+      <div class="copy-row">
+        <button class="btn-ghost" id="copy" type="button">Copy the plan</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>Made by hand, and a little nervously</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  /* ============ 1. EMBERS ============ */
+  var canvas = document.getElementById('embers');
+  var ctx = canvas.getContext('2d');
+  var sparks = [];
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function sizeCanvas(){
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  sizeCanvas();
+  window.addEventListener('resize', sizeCanvas);
+
+  for (var i = 0; i < 70; i++){
+    sparks.push({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: Math.random() * 1.6 + 0.4,
+      v: Math.random() * 0.28 + 0.06,
+      drift: (Math.random() - 0.5) * 0.25,
+      a: Math.random() * 0.5 + 0.15,
+      hue: Math.random() > 0.55 ? '240,198,116' : '242,136,75'
+    });
+  }
+
+  function drawSparks(){
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (var i = 0; i < sparks.length; i++){
+      var s = sparks[i];
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(' + s.hue + ',' + s.a + ')';
+      ctx.fill();
+      if (!reduced){
+        s.y -= s.v;
+        s.x += s.drift;
+        if (s.y < -10){ s.y = canvas.height + 10; s.x = Math.random() * canvas.width; }
+      }
+    }
+    if (!reduced) requestAnimationFrame(drawSparks);
+  }
+  drawSparks();
+
+  /* ============ 2. DEFAULT DATE ============ */
+  var dateEl = document.getElementById('date');
+  var timeEl = document.getElementById('time');
+  var soon = new Date();
+  soon.setDate(soon.getDate() + 3);
+  dateEl.value = soon.toISOString().slice(0, 10);
+  dateEl.min = new Date().toISOString().slice(0, 10);
+
+  /* ============ 3. MAP ============ */
+  var chosen = null;
+  var map = L.map('map', { scrollWheelZoom: false }).setView([48.1372, 11.5756], 13);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+
+  var heartIcon = L.divIcon({
+    className: '',
+    html: '<div style="font-size:26px;line-height:26px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))">&#10084;</div>',
+    iconSize: [26, 26],
+    iconAnchor: [13, 24]
+  });
+
+  var marker = null;
+  var out = document.getElementById('placeOut');
+
+  function setPlace(lat, lng, label){
+    chosen = { lat: lat, lng: lng, label: label || null };
+    if (marker) map.removeLayer(marker);
+    marker = L.marker([lat, lng], { icon: heartIcon }).addTo(map);
+    if (label){
+      out.innerHTML = 'Here, then: <strong>' + label + '</strong>';
+    } else {
+      out.innerHTML = 'Here, then: <strong>' + lat.toFixed(5) + ', ' + lng.toFixed(5) + '</strong>';
+      reverseLookup(lat, lng);
+    }
+  }
+
+  function reverseLookup(lat, lng){
+    fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat=' + lat + '&lon=' + lng, {
+      headers: { 'Accept': 'application/json' }
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if (d && d.display_name){
+        var short = d.display_name.split(',').slice(0, 3).join(',');
+        chosen.label = short;
+        out.innerHTML = 'Here, then: <strong>' + short + '</strong>';
+      }
+    })
+    .catch(function(){ /* coordinates already shown — nothing to fix */ });
+  }
+
+  map.on('click', function(e){ setPlace(e.latlng.lat, e.latlng.lng, null); });
+
+  function runSearch(){
+    var q = document.getElementById('search').value.trim();
+    if (!q) return;
+    out.textContent = 'Looking…';
+    fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q))
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if (!d || !d.length){
+          out.textContent = 'No luck with that one. Try a different name, or tap the map instead.';
+          return;
+        }
+        var hit = d[0];
+        var lat = parseFloat(hit.lat), lng = parseFloat(hit.lon);
+        map.setView([lat, lng], 16);
+        setPlace(lat, lng, hit.display_name.split(',').slice(0, 3).join(','));
+      })
+      .catch(function(){
+        out.textContent = 'Search is unavailable right now. Tap the map to pick the spot.';
+      });
+  }
+
+  document.getElementById('searchBtn').addEventListener('click', runSearch);
+  document.getElementById('search').addEventListener('keydown', function(e){
+    if (e.key === 'Enter'){ e.preventDefault(); runSearch(); }
+  });
+
+  /* ============ 4. THE BUTTON THAT WON'T BE PRESSED ============ */
+  var noBtn = document.getElementById('no');
+  var box = document.getElementById('buttons');
+  var dodges = 0;
+  var lines = [
+    'No thanks',
+    'Are you sure?',
+    'Really?',
+    'Think again…',
+    'Last chance',
+    'Okay, but the poem though',
+    'Fine. Yes it is.'
+  ];
+
+  function dodge(){
+    dodges++;
+    if (dodges >= lines.length){
+      noBtn.style.opacity = '0';
+      noBtn.style.pointerEvents = 'none';
+      noBtn.setAttribute('aria-hidden', 'true');
+      noBtn.tabIndex = -1;
+      return;
+    }
+    noBtn.textContent = lines[dodges];
+    var w = box.clientWidth / 2 - noBtn.clientWidth / 2;
+    var x = (Math.random() * 2 - 1) * Math.max(w, 40);
+    var y = (Math.random() * 2 - 1) * 34;
+    noBtn.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+  }
+
+  noBtn.addEventListener('mouseenter', dodge);
+  noBtn.addEventListener('focus', dodge);
+  noBtn.addEventListener('click', function(e){ e.preventDefault(); dodge(); });
+
+  /* ============ 5. YES ============ */
+  function prettyDate(v){
+    if (!v) return 'a day of your choosing';
+    var d = new Date(v + 'T00:00:00');
+    return d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+  }
+
+  document.getElementById('yes').addEventListener('click', function(){
+    var when = prettyDate(dateEl.value) + ', at ' + (timeEl.value || '19:30');
+    var where = chosen
+      ? (chosen.label || (chosen.lat.toFixed(5) + ', ' + chosen.lng.toFixed(5)))
+      : 'somewhere you choose — surprise me';
+
+    document.getElementById('outWhen').textContent = when;
+    document.getElementById('outWhere').textContent = where;
+
+    var reveal = document.getElementById('reveal');
+    reveal.classList.add('on');
+    reveal.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+
+    if (!reduced) burst();
+  });
+
+  function burst(){
+    for (var i = 0; i < 60; i++){
+      sparks.push({
+        x: canvas.width / 2 + (Math.random() - 0.5) * 260,
+        y: canvas.height * 0.75,
+        r: Math.random() * 2.2 + 0.6,
+        v: Math.random() * 1.5 + 0.5,
+        drift: (Math.random() - 0.5) * 1.1,
+        a: 0.85,
+        hue: '240,198,116'
+      });
+    }
+  }
+
+  /* ============ 6. COPY THE PLAN ============ */
+  document.getElementById('copy').addEventListener('click', function(){
+    var btn = this;
+    var text = 'Our evening — ' +
+      document.getElementById('outWhen').textContent + ' at ' +
+      document.getElementById('outWhere').textContent;
+    navigator.clipboard.writeText(text).then(function(){
+      btn.textContent = 'Copied';
+      setTimeout(function(){ btn.textContent = 'Copy the plan'; }, 2000);
+    }).catch(function(){
+      btn.textContent = 'Copy failed — select the text above';
+    });
+  });
+
+})();
+</script>
+</body>
+</html>
